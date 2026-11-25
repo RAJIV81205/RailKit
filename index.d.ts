@@ -200,6 +200,32 @@ export function stationAmenities(stationCode: string): Promise<StationAmenitiesR
  */
 export function stationsByName(name: string): Promise<any>;
 
+/** Station metadata in a station path. */
+export interface StationRouteStation {
+  code: string;
+  name: string;
+  lat: number | null;
+  lon: number | null;
+}
+
+/** Ordered station path through the rail network. */
+export interface StationRoute {
+  rank: number;
+  distanceKm: number;
+  stationCount: number;
+  intermediateStationCount: number;
+  estimated?: boolean;
+  stations: StationRouteStation[];
+}
+
+/**
+ * Find station paths between two station codes. Paths do not imply direct train service.
+ */
+export function stationRoutes(fromCode: string, toCode: string): Promise<
+  | { success: true; data: { from: StationRouteStation; to: StationRouteStation; routes: StationRoute[]; note: string }; statusCode?: number }
+  | { success: false; error: string; statusCode?: number }
+>;
+
 /**
  * Find up to 10 trains by a 2-5 digit train-number prefix.
  * @param trainNumber - 2-5 numeric digits

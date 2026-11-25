@@ -25,6 +25,7 @@ RailKit is an independent service. It is not affiliated with IRCTC, CRIS, or Ind
 - 💺 **Seat Availability** — Check availability and fare for any class and quota
 - 💰 **Fare Lookup** — Full fare breakdown for any train, class, and quota
 - 🚉 **Station Lookup** — Resolve station codes and search stations by name
+- 🛤️ **Station Routes** — Ordered stations across several rail paths between two codes
 - 🔎 **Train Lookup** — Resolve train numbers and search trains by name
 - 🗓️ **Station Timetable** — Complete scheduled trains crossing a station
 - ⚡ **Fast & Reliable** — Built-in timeout handling, input validation, and caching
@@ -85,6 +86,7 @@ import {
   stationByCode,
   stationAmenities,
   stationsByName,
+  stationRoutes,
   trainByNumber,
   trainsByName,
   trainTimetableAtStation,
@@ -124,6 +126,7 @@ const fareResult = await fareLookup('12313', 'ASN', 'NDLS', '06-06-2026', '3A', 
 const station = await stationByCode('NDLS');
 const amenities = await stationAmenities('ASN');
 const stationMatches = await stationsByName('delhi');
+const routes = await stationRoutes('NDLS', 'CNB');
 const train = await trainByNumber('12345');
 const trainMatches = await trainsByName('rajdhani');
 

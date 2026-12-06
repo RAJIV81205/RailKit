@@ -1,9 +1,11 @@
 .DS_Store
-/backend
+/backend/*
+!/backend/sdk.js
 /web/
 test.js
 .vscode/settings.json
 temp-irctc-connect
+/buses/
 
 index.js
 chatgpt-app-submission.json

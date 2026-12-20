@@ -22,7 +22,7 @@ RailKit is an independent service. It is not affiliated with IRCTC, CRIS, or Ind
 - 📊 **Train Delays** — Three-month station and whole-train delay averages
 - 🚉 **Live Station Board** — Upcoming trains at any station right now
 - 🔍 **Train Search** — Find all direct trains between two stations
-- 💺 **Seat Availability** — Check availability and fare for any class and quota
+- 💺 **Seat Availability** — V1 checks one class across dates. V2 compares all bookable classes for one date and quota.
 - 💰 **Fare Lookup** — Full fare breakdown for any train, class, and quota
 - 🚉 **Station Lookup** — Resolve station codes and search stations by name
 - 🛤️ **Station Routes** — Ordered stations across several rail paths between two codes
@@ -81,6 +81,7 @@ import {
   liveAtStation,
   searchTrainBetweenStations,
   getAvailability,
+  getAvailabilityV2,
   fareLookup,
   cancelList,
   stationByCode,
@@ -642,7 +643,9 @@ if (result.success) {
 
 ---
 
-### 7. `getAvailability(trainNo, fromStnCode, toStnCode, date, coach, quota)`
+### 7. Seat Availability V1 — one class
+
+`getAvailability(trainNo, fromStnCode, toStnCode, date, coach, quota)`
 
 Check seat availability and fare breakdown for a specific train, class, and date.
 
@@ -679,6 +682,27 @@ if (result.success) {
   });
 }
 ```
+
+---
+
+### 7b. Seat Availability V2 — all bookable classes
+
+`getAvailabilityV2(trainNo, fromStnCode, toStnCode, date, quota)` calls
+`GET /api/v2/seats/:trainNo/:fromStnCode/:toStnCode/:date/:quota`. Omit the coach.
+Use today's date or a future date in DD-MM-YYYY format (IST).
+
+```js
+const result = await getAvailabilityV2('12398', 'NDLS', 'CNB', process.env.JOURNEY_DATE, 'GN');
+if (result.success) {
+  for (const seat of result.data.availability) {
+    console.log(seat.travelClass, seat.availabilityText, seat.totalFare);
+  }
+}
+```
+
+Each entry represents one bookable class, including RAC or waitlist when booking is open.
+Closed classes and unsuccessful individual lookups are omitted. An empty array means
+no bookable class was returned. Use V1 for a detailed fare breakdown by class.
 
 ---
 
@@ -883,7 +907,7 @@ The SDK validates inputs locally before making any network call:
 
 ## 🚃 Class & Quota Reference
 
-Used by both `getAvailability` and `fareLookup`.
+V1 and fare lookup accept a class. V2 takes only the quota after the date.
 
 ### Coach / Travel Class
 

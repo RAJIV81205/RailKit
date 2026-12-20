@@ -97,7 +97,7 @@ export function liveAtStation(stationCode: string, hours?: 2 | 4 | 8): Promise<a
 export function searchTrainBetweenStations(fromStnCode: string, toStnCode: string, date?: string): Promise<any>;
 
 /**
- * Check seat availability for a specific train, class, and date.
+ * V1 checks one travel class and returns availability by date plus a fare breakdown.
  * @param trainNo - 5-digit train number
  * @param fromStnCode - Source station code
  * @param toStnCode - Destination station code
@@ -117,6 +117,35 @@ export function getAvailability(
   coach: string,
   quota: string
 ): Promise<any>;
+
+/** V2 checks all bookable classes for one DD-MM-YYYY journey date. Omit coach. */
+export function getAvailabilityV2(
+  trainNo: string,
+  fromStnCode: string,
+  toStnCode: string,
+  date: string,
+  quota: string
+): Promise<({ success: false; error: string } | {
+  success: true;
+  data: {
+    trainNo: string;
+    trainName: string;
+    from: string;
+    to: string;
+    date: string;
+    quota: string;
+    availability: Array<{
+      travelClass: string;
+      status: 'AVAILABLE' | 'RAC' | 'WAITLIST';
+      rawStatus: string;
+      availabilityText: string;
+      totalFare: number | null;
+      prediction: string | null;
+      predictionPercentage: number | null;
+      canBook: true;
+    }>;
+  };
+}) & { readonly statusCode?: number }>;
 
 /**
  * Get the fare breakdown for a train journey.

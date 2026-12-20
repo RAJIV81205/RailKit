@@ -1,6 +1,5 @@
 .DS_Store
-/backend/*
-!/backend/sdk.js
+/backend/
 /web/
 test.js
 .vscode/settings.json

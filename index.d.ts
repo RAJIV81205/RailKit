@@ -6,7 +6,10 @@
  * @example
  * configure('your-api-key-here');
  */
-export function configure(apiKey: string): void;
+export function configure(apiKey: string, options?: {
+  /** Use the v1/v2 proxy on https://railkit.in only. Defaults to false. */
+  sameOrigin?: boolean;
+}): void;
 
 /**
  * Check the PNR status for a given 10-digit PNR number.

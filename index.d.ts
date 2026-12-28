@@ -278,3 +278,142 @@ export function trainsByName(name: string): Promise<any>;
  * @param date - Optional date in DD-MM-YYYY format
  */
 export function trainTimetableAtStation(stationCode: string, date?: string): Promise<any>;
+
+// Bus APIs (Scale plan, SDK 6.3+). Dates use DD-MM-YYYY and times use IST.
+export type BusId = string | number;
+export type BusLocationType = 'CITY' | 'AREA';
+export interface BusLocation {
+  id: number;
+  name: string;
+  locationType: BusLocationType;
+  countryCode: string | null;
+  region: string | null;
+  parentId: number | null;
+  parentName: string | null;
+  locationName: string;
+}
+export interface BusFailure {
+  success: false;
+  error: string;
+  readonly statusCode?: number;
+  field?: 'from' | 'to';
+  suggestions?: BusLocation[];
+  limit?: number;
+  usage?: number;
+  nextResetDate?: string | null;
+}
+export type BusResult<T> = ({ success: true; readonly statusCode: number } & T) | BusFailure;
+export interface BusLocationOptions {
+  type?: BusLocationType | 'ALL';
+  limit?: number;
+}
+export interface BusSearchOptions {
+  limit?: number;
+  offset?: number;
+  sort?: number;
+  sortOrder?: number;
+  groupId?: number;
+  sectionId?: number;
+}
+export interface BusDetailsOptions {
+  operatorId?: BusId;
+  serviceId?: BusId;
+  fromCityType?: BusLocationType;
+  toCityType?: BusLocationType;
+  bookingDestinationId?: BusId;
+  bookingDestinationType?: BusLocationType;
+  busType?: number;
+  deal?: boolean;
+}
+export interface BusSchedule {
+  departureDate: string | null;
+  departureTime: string | null;
+  arrivalDate: string | null;
+  arrivalTime: string | null;
+}
+export interface BusCancellationPolicy {
+  available: boolean;
+  partialCancellationAllowed: boolean | null;
+  basis: 'per_seat';
+  feeBasis: 'seat_fare';
+  summary: string | null;
+  rules: Array<{
+    index: number;
+    window: { type: 'anytime' | 'within' | 'between' | 'more_than'; minHoursBeforeDeparture: number; maxHoursBeforeDeparture: number | null; label: string };
+    refundPercent: number;
+    cancellationFee: { percent: number; fixedAmountPerSeat: number; currency: 'INR' };
+  }>;
+}
+export interface Bus extends BusSchedule {
+  routeId: BusId | null;
+  operatorId: BusId | null;
+  serviceId: BusId | null;
+  operator: string | null;
+  serviceName: string | null;
+  busType: string | null;
+  durationMinutes: number | null;
+  boardingPoint: { id: BusId | null; name: string; firstDate: string | null; firstTime: string | null } | null;
+  droppingPoint: { id: BusId | null; name: string } | null;
+  fare: { min: number; max: number; options: number[] } | null;
+  seats: Record<'available' | 'window' | 'single' | 'total' | 'maxPerTransaction', number | null>;
+  flags: Record<'airConditioned' | 'seater' | 'sleeper' | 'liveTracking' | 'mTicket' | 'seatLayoutAvailable', boolean | null>;
+  rating: number | null;
+  reviewCount: number | null;
+  amenities: string[];
+  cancellationPolicy: BusCancellationPolicy;
+  detailsUrl: string | null;
+  locationMatch: { exact: boolean | null } | null;
+}
+export interface BusLayoutItem {
+  id: BusId | null;
+  deck: 'lower' | 'upper' | number | null;
+  position: Record<'x' | 'y' | 'width' | 'height', number | null>;
+}
+export interface BusSeat extends BusLayoutItem {
+  seatType: string | null;
+  status: 'available' | 'sold' | 'unknown';
+  reservation: string | null;
+  fare: number | null;
+}
+export interface BusStop {
+  id: BusId | null;
+  name: string | null;
+  date: string | null;
+  time: string | null;
+  address: string | null;
+  landmark: string | null;
+}
+export interface BusDetails {
+  trip: BusSchedule & {
+    routeId: number; operatorId: number; serviceId: BusId | null;
+    sourceId: number; destinationId: number; source: string | null; destination: string | null;
+    date: string; operator: string | null; currency: string; busType: string | null;
+    distanceKm: number | null; durationMinutes: number | null; routeStops: string[];
+    routeNotes: string | null; isRtc: boolean | null; cancellationPolicy: BusCancellationPolicy;
+  };
+  services: Array<BusSchedule & {
+    date: string | null; busType: string | null; category: Record<string, boolean> | null;
+    seatCounts: Record<'total' | 'available' | 'sold' | 'unknown', number>;
+    seats: BusSeat[]; layoutMarkers: BusLayoutItem[];
+  }>;
+  boardingPoints: BusStop[];
+  droppingPoints: BusStop[];
+  bookingUrl: string;
+}
+export type BusLocationResult = BusResult<{ data: { query: string; count: number; locations: BusLocation[] } }>;
+export type BusSearchResult = BusResult<{
+  timeZone: 'Asia/Kolkata';
+  query: Required<BusSearchOptions> & { fromCity: number; toCity: number; effectiveDestinationId: number; date: string };
+  totalCount: number;
+  buses: Bus[];
+  nearbyGroups: Array<{ sectionId: number; sourceName: string | null; destinationName: string | null; totalCount: number; buses: Bus[] }>;
+  fallback?: { requestedDestinationId: number; effectiveDestinationId: number; destinationName: string };
+  groupLoadErrors?: Array<{ operatorId: number; name: string | null; error: string }>;
+}>;
+export type BusDetailsResult = BusResult<{ timeZone: 'Asia/Kolkata'; data: BusDetails }>;
+/** Scale only. Autocomplete city and area names. Check suggestions on failure. */
+export function searchBusLocations(name: string, options?: BusLocationOptions): Promise<BusLocationResult>;
+/** Scale only. Supply two names or two numeric IDs and DD-MM-YYYY. */
+export function searchBuses(from: BusId, to: BusId, date: string, options?: BusSearchOptions): Promise<BusSearchResult>;
+/** Scale only. Route, origin and destination must be positive numeric IDs. */
+export function getBusDetails(routeId: BusId, from: BusId, to: BusId, date: string, options?: BusDetailsOptions): Promise<BusDetailsResult>;

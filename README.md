@@ -7,7 +7,7 @@
 <img width="1536" height="657" alt="RailKit Banner" src="https://github.com/user-attachments/assets/6bdcc05f-186d-4f6f-918d-a99a65026c97" />
 
 
-A Node.js SDK for Indian railway data. Get PNR status, train information, live tracking, station updates, train search, and seat availability through a single API.
+A Node.js SDK for Indian railway and bus data. Get PNR status, train information, live tracking, station updates, train search, and seat availability through a single API.
 
 RailKit is an independent service. It is not affiliated with IRCTC, CRIS, or Indian Railways.
 
@@ -15,6 +15,7 @@ RailKit is an independent service. It is not affiliated with IRCTC, CRIS, or Ind
 
 ## ✨ Features
 
+- **Buses** — Location suggestions, bus search, fares, seat maps and cancellation policies
 - 🎫 **PNR Status** — Real-time PNR status with full passenger details
 - 🚂 **Train Information** — Complete train details with station-by-station route
 - 📍 **Live Train Tracking** — Real-time position and delay info for any train
@@ -850,6 +851,52 @@ if (result.success) console.log(result.data.trains);
 ```
 
 ---
+
+### Bus APIs 
+
+Configure a Scale key once. All three methods return a result with a boolean `success`. A server response also exposes `statusCode`. The API checks your current plan on each request.
+
+| Method | Inputs | Optional fields |
+| --- | --- | --- |
+| `searchBusLocations(name, options?)` | City or area prefix, 2–100 characters | `type` (ALL, CITY or AREA), `limit` (1–100) |
+| `searchBuses(from, to, date, options?)` | Two names or two numeric IDs, DD-MM-YYYY | `limit`, `offset`, `sort`, `sortOrder`, `groupId`, `sectionId` |
+| `getBusDetails(routeId, from, to, date, options?)` | Three numeric IDs, DD-MM-YYYY | `operatorId`, `serviceId`, `fromCityType`, `toCityType`, `bookingDestinationId`, `bookingDestinationType`, `busType`, `deal` |
+
+Use today's date or later in IST. Search accepts names directly. Use autocomplete when a user needs to choose a city or boarding area.
+
+```js
+import { configure, searchBusLocations, searchBuses, getBusDetails } from 'railkit';
+
+configure(process.env.RAILKIT_API_KEY);
+const places = await searchBusLocations('Asansol', { type: 'CITY', limit: 5 });
+console.log(places.success ? places.data.locations : places.suggestions ?? places.error);
+
+const date = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Kolkata'
+}).format(Date.now() + 7 * 86400000).replaceAll('/', '-');
+
+const result = await searchBuses('Asansol', 'Varanasi', date, { limit: 20 });
+if (!result.success) {
+  console.error(result.statusCode, result.error, result.suggestions);
+} else {
+  const bus = result.buses.find(item => item.routeId && item.operatorId);
+  if (bus) {
+    const details = await getBusDetails(
+      bus.routeId, result.query.fromCity, result.query.effectiveDestinationId, date,
+      { operatorId: bus.operatorId, serviceId: bus.serviceId ?? undefined }
+    );
+    if (details.success) {
+      for (const service of details.data.services) {
+        console.log(service.seatCounts, service.seats.filter(seat => seat.status === 'available'));
+      }
+    } else console.error(details.statusCode, details.error);
+  } else console.log('No direct bus found', result.nearbyGroups);
+}
+```
+
+Passing `operatorId` avoids an additional lookup. Check each available seat's `reservation` before offering it. Dates and times are separate, in IST. An empty `buses` array is valid. Check `nearbyGroups` for alternatives and `groupLoadErrors` for missing operators.
+
+For a 400 response check `field` and `suggestions` when present. Check credentials on 401, Scale access and account status on 403, and quota on 429. Retry temporary provider failures later. Local validation and network failures have no HTTP status. Requests time out after 60 seconds.
 
 ## ⚠️ Error Handling
 

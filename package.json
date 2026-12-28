@@ -1,7 +1,7 @@
 {
   "name": "railkit",
-  "version": "6.2.0",
-  "description": "🚂 Complete Node.js SDK for Indian Railways - Check PNR status, train schedules, live running status, seat availability, station information and more. Promise-based API with TypeScript support.",
+  "version": "6.3.0",
+  "description": "🚂 Complete Node.js SDK for Indian Railways and bus travel - Check PNR status, train schedules, live running status, seat availability, station information and more. Promise-based API with TypeScript support.",
   "keywords": [
     "railkit",
     "railway",

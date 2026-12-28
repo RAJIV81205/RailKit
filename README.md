@@ -877,7 +877,7 @@ const date = new Intl.DateTimeFormat('en-GB', {
 
 const result = await searchBuses('Asansol', 'Varanasi', date, { limit: 20 });
 if (!result.success) {
-  console.error(result.statusCode, result.error, result.suggestions);
+  console.error(result.statusCode, result.error);
 } else {
   const bus = result.buses.find(item => item.routeId && item.operatorId);
   if (bus) {
@@ -896,7 +896,7 @@ if (!result.success) {
 
 Passing `operatorId` avoids an additional lookup. Check each available seat's `reservation` before offering it. Dates and times are separate, in IST. An empty `buses` array is valid. Check `nearbyGroups` for alternatives and `groupLoadErrors` for missing operators.
 
-For a 400 response check `field` and `suggestions` when present. Check credentials on 401, Scale access and account status on 403, and quota on 429. Retry temporary provider failures later. Local validation and network failures have no HTTP status. Requests time out after 60 seconds.
+Bus search resolves names, aliases, prefixes and typos to the best catalog match. Use numeric IDs for a specific city. The location suggestions endpoint may return `suggestions` on a 400 response. Check credentials on 401, Scale access and account status on 403, and quota on 429. Retry temporary provider failures later. Local validation and network failures have no HTTP status. Requests time out after 60 seconds.
 
 ## ⚠️ Error Handling
 

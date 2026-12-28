@@ -6,10 +6,13 @@
  * @example
  * configure('your-api-key-here');
  */
-export function configure(apiKey: string, options?: {
-  /** Use the v1/v2 proxy on https://railkit.in only. Defaults to false. */
-  sameOrigin?: boolean;
-}): void;
+export function configure(
+  apiKey: string,
+  options?: {
+    /** Use the v1/v2 proxy on https://railkit.in only. Defaults to false. */
+    sameOrigin?: boolean;
+  },
+): void;
 
 /**
  * Check the PNR status for a given 10-digit PNR number.
@@ -17,7 +20,7 @@ export function configure(apiKey: string, options?: {
  * @param pnr - 10-digit PNR number
  * @example
  * const result = await checkPNRStatus('1234567890');
- * 
+ *
  */
 export function checkPNRStatus(pnr: string): Promise<any>;
 
@@ -27,7 +30,7 @@ export function checkPNRStatus(pnr: string): Promise<any>;
  * @param trainNumber - 5-digit train number
  * @example
  * const result = await getTrainInfo('12301');
- * 
+ *
  */
 export function getTrainInfo(trainNumber: string): Promise<any>;
 
@@ -63,14 +66,17 @@ export function trackTrainV2(trainNumber: string, date: string): Promise<any>;
  * Returns the persisted TrainHistory record once the train has reached its
  * destination, including the full station-by-station timeline, per-stop delays,
  * and the final coach position.
- * 
+ *
  * @param trainNumber - 5-digit train number
  * @param journeyDate - Journey date in DD-MM-YYYY format
  *
  * @example
  * const result = await getTrainHistory('12301', '15-04-2025');
  */
-export function getTrainHistory(trainNumber: string, journeyDate: string): Promise<any>;
+export function getTrainHistory(
+  trainNumber: string,
+  journeyDate: string,
+): Promise<any>;
 
 /** Get current running-train positions and snapshot freshness. */
 export function getLiveTrainMap(): Promise<any>;
@@ -86,7 +92,10 @@ export function getTrainDelays(trainNumber: string): Promise<any>;
  * @example
  * const result = await liveAtStation('NDLS', 2);
  */
-export function liveAtStation(stationCode: string, hours?: 2 | 4 | 8): Promise<any>;
+export function liveAtStation(
+  stationCode: string,
+  hours?: 2 | 4 | 8,
+): Promise<any>;
 
 /**
  * Search for all direct trains between two stations.
@@ -97,7 +106,11 @@ export function liveAtStation(stationCode: string, hours?: 2 | 4 | 8): Promise<a
  * @example
  * const result = await searchTrainBetweenStations('NDLS', 'BCT', '15-04-2025');
  */
-export function searchTrainBetweenStations(fromStnCode: string, toStnCode: string, date?: string): Promise<any>;
+export function searchTrainBetweenStations(
+  fromStnCode: string,
+  toStnCode: string,
+  date?: string,
+): Promise<any>;
 
 /**
  * V1 checks one travel class and returns availability by date plus a fare breakdown.
@@ -110,7 +123,7 @@ export function searchTrainBetweenStations(fromStnCode: string, toStnCode: strin
  *
  * @example
  * const result = await getAvailability('12301', 'NDLS', 'HWH', '15-04-2025', '3A', 'GN');
- * 
+ *
  */
 export function getAvailability(
   trainNo: string,
@@ -118,7 +131,7 @@ export function getAvailability(
   toStnCode: string,
   date: string,
   coach: string,
-  quota: string
+  quota: string,
 ): Promise<any>;
 
 /** V2 checks all bookable classes for one DD-MM-YYYY journey date. Omit coach. */
@@ -127,33 +140,38 @@ export function getAvailabilityV2(
   fromStnCode: string,
   toStnCode: string,
   date: string,
-  quota: string
-): Promise<({ success: false; error: string } | {
-  success: true;
-  data: {
-    trainNo: string;
-    trainName: string;
-    from: string;
-    to: string;
-    date: string;
-    quota: string;
-    availability: Array<{
-      travelClass: string;
-      status: 'AVAILABLE' | 'RAC' | 'WAITLIST';
-      rawStatus: string;
-      availabilityText: string;
-      totalFare: number | null;
-      prediction: string | null;
-      predictionPercentage: number | null;
-      canBook: true;
-    }>;
-  };
-}) & { readonly statusCode?: number }>;
+  quota: string,
+): Promise<
+  (
+    | { success: false; error: string }
+    | {
+        success: true;
+        data: {
+          trainNo: string;
+          trainName: string;
+          from: string;
+          to: string;
+          date: string;
+          quota: string;
+          availability: Array<{
+            travelClass: string;
+            status: "AVAILABLE" | "RAC" | "WAITLIST";
+            rawStatus: string;
+            availabilityText: string;
+            totalFare: number | null;
+            prediction: string | null;
+            predictionPercentage: number | null;
+            canBook: true;
+          }>;
+        };
+      }
+  ) & { readonly statusCode?: number }
+>;
 
 /**
  * Get the fare breakdown for a train journey.
  * Returns baseFare, reservation, superfast, catering, GST, dynamicFare and totalFare.
- * 
+ *
  * @param trainNo - 5-digit train number
  * @param fromStnCode - Source station code
  * @param toStnCode - Destination station code
@@ -170,7 +188,7 @@ export function fareLookup(
   toStnCode: string,
   date: string,
   travelClass: string,
-  quota: string
+  quota: string,
 ): Promise<any>;
 
 /**
@@ -224,7 +242,9 @@ export type StationAmenitiesResult =
  * Get normalized station facilities and amenities.
  * @param stationCode - Station code of 1-5 letters or digits
  */
-export function stationAmenities(stationCode: string): Promise<StationAmenitiesResult>;
+export function stationAmenities(
+  stationCode: string,
+): Promise<StationAmenitiesResult>;
 
 /**
  * Find up to 10 stations matching a partial name.
@@ -253,8 +273,20 @@ export interface StationRoute {
 /**
  * Find station paths between two station codes. Paths do not imply direct train service.
  */
-export function stationRoutes(fromCode: string, toCode: string): Promise<
-  | { success: true; data: { from: StationRouteStation; to: StationRouteStation; routes: StationRoute[]; note: string }; statusCode?: number }
+export function stationRoutes(
+  fromCode: string,
+  toCode: string,
+): Promise<
+  | {
+      success: true;
+      data: {
+        from: StationRouteStation;
+        to: StationRouteStation;
+        routes: StationRoute[];
+        note: string;
+      };
+      statusCode?: number;
+    }
   | { success: false; error: string; statusCode?: number }
 >;
 
@@ -277,11 +309,14 @@ export function trainsByName(name: string): Promise<any>;
  * @param stationCode - Station code of 1-5 letters or digits
  * @param date - Optional date in DD-MM-YYYY format
  */
-export function trainTimetableAtStation(stationCode: string, date?: string): Promise<any>;
+export function trainTimetableAtStation(
+  stationCode: string,
+  date?: string,
+): Promise<any>;
 
 // Bus APIs (Scale plan, SDK 6.3+). Dates use DD-MM-YYYY and times use IST.
 export type BusId = string | number;
-export type BusLocationType = 'CITY' | 'AREA';
+export type BusLocationType = "CITY" | "AREA";
 export interface BusLocation {
   id: number;
   name: string;
@@ -296,34 +331,22 @@ export interface BusFailure {
   success: false;
   error: string;
   readonly statusCode?: number;
-  field?: 'from' | 'to';
+  field?: "from" | "to";
   suggestions?: BusLocation[];
   limit?: number;
   usage?: number;
   nextResetDate?: string | null;
 }
-export type BusResult<T> = ({ success: true; readonly statusCode: number } & T) | BusFailure;
+export type BusResult<T> =
+  | ({ success: true; readonly statusCode: number } & T)
+  | BusFailure;
 export interface BusLocationOptions {
-  type?: BusLocationType | 'ALL';
+  type?: BusLocationType | "ALL";
   limit?: number;
 }
 export interface BusSearchOptions {
   limit?: number;
   offset?: number;
-  sort?: number;
-  sortOrder?: number;
-  groupId?: number;
-  sectionId?: number;
-}
-export interface BusDetailsOptions {
-  operatorId?: BusId;
-  serviceId?: BusId;
-  fromCityType?: BusLocationType;
-  toCityType?: BusLocationType;
-  bookingDestinationId?: BusId;
-  bookingDestinationType?: BusLocationType;
-  busType?: number;
-  deal?: boolean;
 }
 export interface BusSchedule {
   departureDate: string | null;
@@ -334,14 +357,23 @@ export interface BusSchedule {
 export interface BusCancellationPolicy {
   available: boolean;
   partialCancellationAllowed: boolean | null;
-  basis: 'per_seat';
-  feeBasis: 'seat_fare';
+  basis: "per_seat";
+  feeBasis: "seat_fare";
   summary: string | null;
   rules: Array<{
     index: number;
-    window: { type: 'anytime' | 'within' | 'between' | 'more_than'; minHoursBeforeDeparture: number; maxHoursBeforeDeparture: number | null; label: string };
+    window: {
+      type: "anytime" | "within" | "between" | "more_than";
+      minHoursBeforeDeparture: number;
+      maxHoursBeforeDeparture: number | null;
+      label: string;
+    };
     refundPercent: number;
-    cancellationFee: { percent: number; fixedAmountPerSeat: number; currency: 'INR' };
+    cancellationFee: {
+      percent: number;
+      fixedAmountPerSeat: number;
+      currency: "INR";
+    };
   }>;
 }
 export interface Bus extends BusSchedule {
@@ -352,11 +384,27 @@ export interface Bus extends BusSchedule {
   serviceName: string | null;
   busType: string | null;
   durationMinutes: number | null;
-  boardingPoint: { id: BusId | null; name: string; firstDate: string | null; firstTime: string | null } | null;
+  boardingPoint: {
+    id: BusId | null;
+    name: string;
+    firstDate: string | null;
+    firstTime: string | null;
+  } | null;
   droppingPoint: { id: BusId | null; name: string } | null;
   fare: { min: number; max: number; options: number[] } | null;
-  seats: Record<'available' | 'window' | 'single' | 'total' | 'maxPerTransaction', number | null>;
-  flags: Record<'airConditioned' | 'seater' | 'sleeper' | 'liveTracking' | 'mTicket' | 'seatLayoutAvailable', boolean | null>;
+  seats: Record<
+    "available" | "window" | "single" | "total" | "maxPerTransaction",
+    number | null
+  >;
+  flags: Record<
+    | "airConditioned"
+    | "seater"
+    | "sleeper"
+    | "liveTracking"
+    | "mTicket"
+    | "seatLayoutAvailable",
+    boolean | null
+  >;
   rating: number | null;
   reviewCount: number | null;
   amenities: string[];
@@ -366,12 +414,12 @@ export interface Bus extends BusSchedule {
 }
 export interface BusLayoutItem {
   id: BusId | null;
-  deck: 'lower' | 'upper' | number | null;
-  position: Record<'x' | 'y' | 'width' | 'height', number | null>;
+  deck: "lower" | "upper" | number | null;
+  position: Record<"x" | "y" | "width" | "height", number | null>;
 }
 export interface BusSeat extends BusLayoutItem {
   seatType: string | null;
-  status: 'available' | 'sold' | 'unknown';
+  status: "available" | "sold" | "unknown";
   reservation: string | null;
   fare: number | null;
 }
@@ -385,35 +433,93 @@ export interface BusStop {
 }
 export interface BusDetails {
   trip: BusSchedule & {
-    routeId: number; operatorId: number; serviceId: BusId | null;
-    sourceId: number; destinationId: number; source: string | null; destination: string | null;
-    date: string; operator: string | null; currency: string; busType: string | null;
-    distanceKm: number | null; durationMinutes: number | null; routeStops: string[];
-    routeNotes: string | null; isRtc: boolean | null; cancellationPolicy: BusCancellationPolicy;
+    routeId: number;
+    operatorId: number;
+    serviceId: BusId | null;
+    sourceId: number;
+    destinationId: number;
+    source: string | null;
+    destination: string | null;
+    date: string;
+    operator: string | null;
+    currency: string;
+    busType: string | null;
+    distanceKm: number | null;
+    durationMinutes: number | null;
+    routeStops: string[];
+    routeNotes: string | null;
+    isRtc: boolean | null;
+    cancellationPolicy: BusCancellationPolicy;
   };
-  services: Array<BusSchedule & {
-    date: string | null; busType: string | null; category: Record<string, boolean> | null;
-    seatCounts: Record<'total' | 'available' | 'sold' | 'unknown', number>;
-    seats: BusSeat[]; layoutMarkers: BusLayoutItem[];
-  }>;
+  services: Array<
+    BusSchedule & {
+      date: string | null;
+      busType: string | null;
+      category: Record<string, boolean> | null;
+      seatCounts: Record<"total" | "available" | "sold" | "unknown", number>;
+      seats: BusSeat[];
+      layoutMarkers: BusLayoutItem[];
+    }
+  >;
   boardingPoints: BusStop[];
   droppingPoints: BusStop[];
   bookingUrl: string;
 }
-export type BusLocationResult = BusResult<{ data: { query: string; count: number; locations: BusLocation[] } }>;
+export type BusLocationResult = BusResult<{
+  data: { query: string; count: number; locations: BusLocation[] };
+}>;
 export type BusSearchResult = BusResult<{
-  timeZone: 'Asia/Kolkata';
-  query: Required<BusSearchOptions> & { fromCity: number; toCity: number; effectiveDestinationId: number; date: string };
+  timeZone: "Asia/Kolkata";
+  query: Required<BusSearchOptions> & {
+    sort: number;
+    sortOrder: number;
+    groupId: number;
+    sectionId: number;
+    fromCity: number;
+    toCity: number;
+    effectiveDestinationId: number;
+    date: string;
+  };
   totalCount: number;
   buses: Bus[];
-  nearbyGroups: Array<{ sectionId: number; sourceName: string | null; destinationName: string | null; totalCount: number; buses: Bus[] }>;
-  fallback?: { requestedDestinationId: number; effectiveDestinationId: number; destinationName: string };
-  groupLoadErrors?: Array<{ operatorId: number; name: string | null; error: string }>;
+  nearbyGroups: Array<{
+    sectionId: number;
+    sourceName: string | null;
+    destinationName: string | null;
+    totalCount: number;
+    buses: Bus[];
+  }>;
+  fallback?: {
+    requestedDestinationId: number;
+    effectiveDestinationId: number;
+    destinationName: string;
+  };
+  groupLoadErrors?: Array<{
+    operatorId: number;
+    name: string | null;
+    error: string;
+  }>;
 }>;
-export type BusDetailsResult = BusResult<{ timeZone: 'Asia/Kolkata'; data: BusDetails }>;
+export type BusDetailsResult = BusResult<{
+  timeZone: "Asia/Kolkata";
+  data: BusDetails;
+}>;
 /** Scale only. Autocomplete city and area names. Check suggestions on failure. */
-export function searchBusLocations(name: string, options?: BusLocationOptions): Promise<BusLocationResult>;
-/** Scale only. Supply two names or two numeric IDs and DD-MM-YYYY. */
-export function searchBuses(from: BusId, to: BusId, date: string, options?: BusSearchOptions): Promise<BusSearchResult>;
-/** Scale only. Route, origin and destination must be positive numeric IDs. */
-export function getBusDetails(routeId: BusId, from: BusId, to: BusId, date: string, options?: BusDetailsOptions): Promise<BusDetailsResult>;
+export function searchBusLocations(
+  name: string,
+  options?: BusLocationOptions,
+): Promise<BusLocationResult>;
+/**  Supply two names or two numeric IDs and DD-MM-YYYY. */
+export function searchBuses(
+  from: BusId,
+  to: BusId,
+  date: string,
+  options?: BusSearchOptions,
+): Promise<BusSearchResult>;
+/** Use the route ID and numeric location IDs from Bus Search. */
+export function getBusDetails(
+  routeId: BusId,
+  from: BusId,
+  to: BusId,
+  date: string,
+): Promise<BusDetailsResult>;

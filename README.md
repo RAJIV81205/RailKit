@@ -859,8 +859,8 @@ Configure a Scale key once. All three methods return a result with a boolean `su
 | Method | Inputs | Optional fields |
 | --- | --- | --- |
 | `searchBusLocations(name, options?)` | City or area prefix, 2–100 characters | `type` (ALL, CITY or AREA), `limit` (1–100) |
-| `searchBuses(from, to, date, options?)` | Two names or two numeric IDs, DD-MM-YYYY | `limit`, `offset`, `sort`, `sortOrder`, `groupId`, `sectionId` |
-| `getBusDetails(routeId, from, to, date, options?)` | Three numeric IDs, DD-MM-YYYY | `operatorId`, `serviceId`, `fromCityType`, `toCityType`, `bookingDestinationId`, `bookingDestinationType`, `busType`, `deal` |
+| `searchBuses(from, to, date, options?)` | Two names or two numeric IDs, DD-MM-YYYY | `limit`, `offset` |
+| `getBusDetails(routeId, from, to, date)` | Three numeric IDs, DD-MM-YYYY | None |
 
 Use today's date or later in IST. Search accepts names directly. Use autocomplete when a user needs to choose a city or boarding area.
 
@@ -879,11 +879,10 @@ const result = await searchBuses('Asansol', 'Varanasi', date, { limit: 20 });
 if (!result.success) {
   console.error(result.statusCode, result.error);
 } else {
-  const bus = result.buses.find(item => item.routeId && item.operatorId);
+  const bus = result.buses.find(item => item.routeId);
   if (bus) {
     const details = await getBusDetails(
-      bus.routeId, result.query.fromCity, result.query.effectiveDestinationId, date,
-      { operatorId: bus.operatorId, serviceId: bus.serviceId ?? undefined }
+      bus.routeId, result.query.fromCity, result.query.effectiveDestinationId, date
     );
     if (details.success) {
       for (const service of details.data.services) {
@@ -894,7 +893,7 @@ if (!result.success) {
 }
 ```
 
-Passing `operatorId` avoids an additional lookup. Check each available seat's `reservation` before offering it. Dates and times are separate, in IST. An empty `buses` array is valid. Check `nearbyGroups` for alternatives and `groupLoadErrors` for missing operators.
+Use the route and location IDs from Bus Search. The API resolves the operator internally. `operatorId` and `serviceId` are response-only. Check each available seat's `reservation` before offering it. Dates and times are separate, in IST. An empty `buses` array is valid. Check `nearbyGroups` for alternatives and `groupLoadErrors` for missing operators.
 
 Bus search resolves names, aliases, prefixes and typos to the best catalog match. Use numeric IDs for a specific city. The location suggestions endpoint may return `suggestions` on a 400 response. Check credentials on 401, Scale access and account status on 403, and quota on 429. Retry temporary provider failures later. Local validation and network failures have no HTTP status. Requests time out after 60 seconds.
 
